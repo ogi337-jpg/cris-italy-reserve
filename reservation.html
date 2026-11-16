@@ -487,6 +487,8 @@
             englishName: 'GOLDEN VIEW FIRENZE',
             img: '골든뷰.jpg',
             bookingStart: '11:00',
+            // 특정 날짜 예약 마감 시각 (해당 시각부터 예약 불가)
+            dateCutoffs: { '2026-11-18': '16:00' },
             discount50Times: ['11:00', '11:30', '16:30'],
             discountNoticeText: '🔥 <b>주황색</b> 시간대(15:30~17:30)는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대(11:00~11:30, 16:30)는 <b>50% 할인</b>이 적용됩니다.',
             location: {
@@ -763,6 +765,13 @@
         const [beH, beM] = (store.bookingEnd   || '22:00').split(':').map(Number);
         const defaultEndMinutes = beH * 60 + beM;
 
+        // 선택 날짜에 마감 시각이 지정된 경우, 그 시각부터 예약 불가
+        const selectedDateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
+        const cutoff = store.dateCutoffs && store.dateCutoffs[selectedDateStr];
+        const cutoffMinutes = cutoff
+            ? Number(cutoff.split(':')[0]) * 60 + Number(cutoff.split(':')[1])
+            : Infinity;
+
         const slots = [];
         let curH = bsH, curM = bsM;
         while (curH * 60 + curM <= defaultEndMinutes) {
@@ -787,7 +796,7 @@
             const menuEndMinutes = selectedMenuTimeEnd
                 ? (parseInt(selectedMenuTimeEnd) * 60 + parseInt(selectedMenuTimeEnd.split(':')[1]))
                 : defaultEndMinutes;
-            const isAfterLimit = slotMinutes > menuEndMinutes;
+            const isAfterLimit = slotMinutes > menuEndMinutes || slotMinutes >= cutoffMinutes;
             const isDiscount50 = selectedMenuIsOption1
                 && store.discount50Times && store.discount50Times.includes(time)
                 && !isPastTime && !isAfterLimit;
