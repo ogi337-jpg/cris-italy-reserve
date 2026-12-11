@@ -21,6 +21,8 @@
         .store-info-en { font-size: 13px; color: #aaa; font-weight: bold; letter-spacing: 0.3px; margin-bottom: 4px; }
         .store-info-addr { font-size: 12px; color: #cc0000; line-height: 1.5; font-weight: bold; }
         .store-info-addr-label { display: inline-block; font-size: 11px; color: #fff; background: #cc0000; border-radius: 4px; padding: 1px 6px; margin-bottom: 4px; font-weight: bold; }
+        .btn-openchat { display: none; margin-top: 12px; padding: 10px 16px; background: #fee500; color: #191919; border-radius: 10px; font-size: 14px; font-weight: bold; text-decoration: none; text-align: center; }
+        .success-overlay .btn-openchat { display: block; width: 100%; max-width: 360px; box-sizing: border-box; margin: -16px 0 24px; padding: 14px 16px; }
 
         /* 메뉴 리스트 (삿뽀로 스타일) */
         .menu-list-section { padding: 18px; background-color: #f8f8f8; }
@@ -177,6 +179,7 @@
             <h2 id="store-name-title"></h2>
             <div class="store-info-en" id="store-english-name"></div>
             <div class="store-info-addr" id="store-address"></div>
+            <a class="btn-openchat" id="store-openchat" target="_blank" rel="noopener">💬 오픈채팅 문의하기</a>
         </div>
 
         <!-- 탭 바 -->
@@ -285,6 +288,7 @@
     <div class="success-icon">✅</div>
     <div class="success-title">예약이 확정되었습니다!</div>
     <div class="success-summary" id="success-summary"></div>
+    <a class="btn-openchat" id="success-openchat" target="_blank" rel="noopener">💬 오픈채팅방 입장하기</a>
     <button class="btn-home" onclick="location.href='restaurants.html'">매장 목록으로 돌아가기</button>
     <button class="btn-check" onclick="location.href='check-reservation.html'">📋 예약 확인하기</button>
 </div>
@@ -376,6 +380,8 @@
             name: '달오스떼 3호점 (역앞)',
             englishName: 'TRATTORIA DALLOSTE',
             img: '달오스떼 3호점 (역앞).jpg',
+            // 오픈채팅 링크 (check-reservation.html getStoreOpenChat()에도 동일하게 추가)
+            openChat: 'https://open.kakao.com/o/g2wFDD3f',
             location: {
                 address: 'Via degli Orti Oricellari, 29, 50123 Firenze FI, 이탈리아',
                 hours: '일~월 12:00 ~ 22:30',
@@ -431,8 +437,8 @@
             ]
         },
         nuti_petite: {
-            name: '누띠 페띠떼',
-            englishName: 'Osteria Le Petit Nuti',
+            name: '달오스떼 San Lorenzo',
+            englishName: 'Trattoria Dalloste San Lorenzo',
             img: '누띠페띠떼.png',
             bookingStart: '11:00',
             bookingEnd: '22:30',
@@ -445,7 +451,7 @@
                 discount30: '15:30 ~ 16:00 / 17:00 ~ 17:30',
                 discount50: '11:00 ~ 11:30 / 16:30',
                 tel: '-',
-                note: '<strong>누띠 바로 옆, 누띠 페띠떼</strong>\n누띠(Nuti)와 나란히 자리한 자매 레스토랑으로, 동일한 수준의 수제 생면 파스타와 피렌체 전통 요리를 보다 아늑한 분위기에서 즐길 수 있는 공간입니다.\n\n산 로렌초 성당 인근의 활기찬 거리에 위치해 있으며, 현지인들이 즐겨 찾는 정통 맛집입니다.'
+                note: '<strong>산 로렌초 성당 근처에서 만나는 티본 스테이크, 달오스떼 San Lorenzo</strong>\n피렌체 티본 스테이크 맛집으로 손꼽히는 달오스떼(Trattoria Dall\'Oste)의 산 로렌초 지점입니다.\n\n인증된 육류만 사용하며, 토스카나 전통 품종인 치아니나를 비롯한 다양한 소고기를 온도와 습도를 맞춘 숙성실에서 드라이에이징해 선보입니다.\n\n산 로렌초 성당과 산 조반니 세례당 사이의 활기찬 거리에 있어, 메디치 예배당이나 두오모를 둘러본 뒤 들르기 좋습니다. 피치 파스타, 리볼리따 같은 토스카나 전통 요리도 함께 즐겨보세요.'
             },
             menus: [
                 {
@@ -549,6 +555,11 @@
         if (store.location && store.location.address) {
             document.getElementById('store-address').innerHTML =
                 '<span class="store-info-addr-label">📍 주소 확인 필수</span><br>' + store.location.address;
+        }
+        if (store.openChat) {
+            const chatBtn = document.getElementById('store-openchat');
+            chatBtn.href = store.openChat;
+            chatBtn.style.display = 'inline-block';
         }
 
         // 장소정보 탭 렌더링
@@ -951,6 +962,13 @@
             <b>인원</b>: 성인 ${data.adult}명 / 아동 ${data.child}명 / 유아 ${data.infant}명<br>
             <b>예약자</b>: ${data.name} (${data.phone})
         `;
+        const chatBtn = document.getElementById('success-openchat');
+        if (store.openChat) {
+            chatBtn.href = store.openChat;
+            chatBtn.innerText = `💬 ${store.name} 오픈채팅방 입장하기`;
+        } else {
+            chatBtn.style.display = 'none';
+        }
         document.getElementById('success-overlay').classList.add('show');
     }
 

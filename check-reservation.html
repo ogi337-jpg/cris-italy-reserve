@@ -95,6 +95,7 @@
         .card-icon { font-size: 15px; flex-shrink: 0; width: 20px; }
         .card-label { color: #aaa; font-size: 12px; flex-shrink: 0; width: 40px; margin-top: 1px; }
         .card-value { color: #333; line-height: 1.4; flex: 1; }
+        .card-openchat { display: inline-block; padding: 4px 10px; background: #fee500; color: #191919; border-radius: 6px; font-size: 13px; font-weight: bold; text-decoration: none; }
 
         /* 취소 버튼 */
         .card-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f2f2f2; }
@@ -254,10 +255,17 @@
         if (n.includes('본점'))                         return 'Via Luigi Alamanni, 3/5r, 50100 Firenze FI';
         if (n.includes('3호점') || n.includes('역앞')) return 'Via degli Orti Oricellari, 29, 50123 Firenze FI';
         if (n.includes('두오모'))                      return 'Via dei Cerchi, 40/R, 50122 Firenze FI';
-        if (n.includes('페띠떼'))                       return 'Borgo S. Lorenzo, 24R, 50122 Firenze FI';
+        if (n.includes('페띠떼') || n.includes('San Lorenzo')) return 'Borgo S. Lorenzo, 24R, 50122 Firenze FI';
         if (n.includes('누띠'))                        return 'Borgo S. Lorenzo, 22/24, 50123 Firenze FI';
         if (n.includes('파올리'))                      return 'Via dei Tavolini, 12/R, 50122 Firenze FI';
         if (n.includes('골든뷰'))                      return "Via de' Bardi, 58/r, 50125 Firenze FI";
+        return '';
+    }
+
+    // 매장별 오픈채팅 링크 (reservation.html storeData의 openChat과 동일하게 유지)
+    function getStoreOpenChat(storeName) {
+        const n = storeName || '';
+        if (n.includes('3호점') || n.includes('역앞')) return 'https://open.kakao.com/o/g2wFDD3f';
         return '';
     }
 
@@ -347,6 +355,12 @@
                     <span class="card-icon">📍</span>
                     <span class="card-label">주소</span>
                     <span class="card-value" style="font-size:13px; color:#555;">${getStoreAddress(r.store || r['매장'])}</span>
+                </div>` : ''}
+                ${getStoreOpenChat(r.store || r['매장']) && !isCancelled ? `
+                <div class="card-row">
+                    <span class="card-icon">💬</span>
+                    <span class="card-label">문의</span>
+                    <span class="card-value"><a class="card-openchat" href="${getStoreOpenChat(r.store || r['매장'])}" target="_blank" rel="noopener">오픈채팅방 입장</a></span>
                 </div>` : ''}
                 <div class="card-row">
                     <span class="card-icon">🎁</span>
