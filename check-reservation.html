@@ -265,7 +265,11 @@
     // 매장별 오픈채팅 링크 (reservation.html storeData의 openChat과 동일하게 유지)
     function getStoreOpenChat(storeName) {
         const n = storeName || '';
-        if (n.includes('3호점') || n.includes('역앞')) return 'https://open.kakao.com/o/g2wFDD3f';
+        // 달오스떼 4개 지점(본점·3호점·두오모·San Lorenzo)은 같은 채팅방, 페띠떼는 San Lorenzo 이전 이름
+        if (n.includes('달오스떼') || n.includes('페띠떼') || n.includes('San Lorenzo')) return 'https://open.kakao.com/o/g2wFDD3f';
+        if (n.includes('누띠'))   return 'https://open.kakao.com/o/gzsCIkMh';
+        if (n.includes('파올리')) return 'https://open.kakao.com/o/giz5BkMh';
+        if (n.includes('골든뷰')) return 'https://open.kakao.com/o/gkrLl1ii';
         return '';
     }
 
