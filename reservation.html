@@ -22,6 +22,9 @@
         .store-info-addr { font-size: 12px; color: #cc0000; line-height: 1.5; font-weight: bold; }
         .store-info-addr-label { display: inline-block; font-size: 11px; color: #fff; background: #cc0000; border-radius: 4px; padding: 1px 6px; margin-bottom: 4px; font-weight: bold; }
         .btn-openchat { display: none; margin-top: 12px; padding: 10px 16px; background: #fee500; color: #191919; border-radius: 10px; font-size: 14px; font-weight: bold; text-decoration: none; text-align: center; }
+        .store-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+        .store-title-row h2 { flex: 1; min-width: 0; margin: 0; word-break: keep-all; }
+        .store-title-row .btn-openchat { flex-shrink: 0; margin-top: 0; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
         .success-overlay .btn-openchat { display: block; width: 100%; max-width: 360px; box-sizing: border-box; margin: -16px 0 24px; padding: 14px 16px; }
 
         /* 메뉴 리스트 (삿뽀로 스타일) */
@@ -176,10 +179,12 @@
     <div id="menu-view">
         <div class="top-img-container"><img id="main-img" src="" class="top-img"></div>
         <div class="store-info">
-            <h2 id="store-name-title"></h2>
+            <div class="store-title-row">
+                <h2 id="store-name-title"></h2>
+                <a class="btn-openchat" id="store-openchat" target="_blank" rel="noopener">💬 오픈 채팅방 예약하기</a>
+            </div>
             <div class="store-info-en" id="store-english-name"></div>
             <div class="store-info-addr" id="store-address"></div>
-            <a class="btn-openchat" id="store-openchat" target="_blank" rel="noopener">💬 오픈채팅 문의하기</a>
         </div>
 
         <!-- 탭 바 -->
