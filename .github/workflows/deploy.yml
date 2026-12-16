@@ -32,6 +32,19 @@ jobs:
         with:
           path: '.'
 
+      # 업로드 직후 바로 배포하면 GitHub가 아직 업로드 파일을 못 찾는 경우가 있어("No artifacts named github-pages") 잠시 대기
+      - name: Wait for artifact
+        run: sleep 15
+
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Retry deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry)
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
