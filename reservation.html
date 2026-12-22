@@ -83,8 +83,8 @@
         .time-chip.discount30.selected { background: #ff6b00; border-color: #ff6b00; color: #fff; }
         .time-chip.discount50 { background: #ffe8e8; border-color: #cc0000; color: #cc0000; font-weight: bold; }
         .time-chip.discount50.selected { background: #cc0000; border-color: #cc0000; color: #fff; }
-        .time-chip.discount20 { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; font-weight: bold; }
-        .time-chip.discount20.selected { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+        .time-chip.discount20 { background: #f9fbe0; border-color: #c0ca33; color: #7c8a00; font-weight: bold; }
+        .time-chip.discount20.selected { background: #c0ca33; border-color: #c0ca33; color: #fff; }
         .time-chip.nodiscount { background: #e8f1fd; border-color: #1565c0; color: #1565c0; font-weight: bold; }
         .time-chip.nodiscount.selected { background: #1565c0; border-color: #1565c0; color: #fff; }
 
@@ -483,6 +483,14 @@
             // 기간별 '모든 메뉴 할인' 시간표 (2027-01-09까지는 기존 규칙: 15:30~17:30 30%, 나머지 20%)
             discountSchedules: [
                 {
+                    from: '0000-01-01', to: '2027-01-09',   // 2027-01-09까지 (기존 할인 시간, 20% 연두색 표시용)
+                    rates: {
+                        30: [['15:30', '17:30']],
+                        20: [['12:00', '15:00'], ['18:00', '22:00']]
+                    },
+                    noticeText: '🔥 <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.'
+                },
+                {
                     from: '2027-01-10', to: '9999-12-31',   // 2027-01-10부터 계속 적용
                     rates: {
                         50: [['15:00', '18:00']],
@@ -490,7 +498,7 @@
                         20: [['18:30', '21:00']]
                     },
                     saturdayDiscountUntil: '18:30',   // 토요일은 18:30까지 할인, 19:00부터 할인 없이 예약만
-                    noticeText: '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b>주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#2e7d32">초록색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.',
+                    noticeText: '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.',
                     saturdayNoticeText: '<br>※ 토요일은 18:30까지 할인되며, 19:00부터(<b style="color:#1565c0">파란색</b> 시간대)는 할인 없이 예약만 가능합니다.'
                 }
             ],
@@ -868,8 +876,10 @@
             if (schedule) {
                 noticeEl.innerHTML = schedule.noticeText
                     + (schedule.saturdayDiscountUntil && isSaturday(selectedDateStr) ? (schedule.saturdayNoticeText || '') : '');
+                noticeEl.style.color = '#191919';   // 색 이름만 각자 색, 나머지는 검은색
             } else {
                 noticeEl.innerHTML = store.discountNoticeText || '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.';
+                noticeEl.style.color = '';
             }
             noticeEl.style.display = 'block';
         } else {
@@ -983,7 +993,7 @@
         if ((selectedMenuTitle.includes('모든 메뉴 50~20% 할인') || selectedMenuTitle.includes('모든 메뉴 20~30% 할인') || selectedMenuTitle.includes('모든 메뉴 20~50% 할인')) && timeStr && timeStr !== '-') {
             const dateISO = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
             const rate = getDiscountRate(dateISO, timeStr);
-            menuCode = rate ? rate + '%' : '할인없음';
+            menuCode = rate + '%';   // 할인 없음(토요일 19:00~)은 '0%'
         } else if (selectedMenuTitle.includes('런치 세트')) {
             menuCode = 'cris lunch';
         } else if (selectedMenuTitle.includes('스페셜 세트')) {
@@ -992,7 +1002,7 @@
             menuCode = 'cris menu';
         }
 
-        const menuDetail = ['20%', '30%', '50%', '할인없음'].includes(menuCode)
+        const menuDetail = ['0%', '20%', '30%', '50%'].includes(menuCode)
             ? `${selectedMenuTitle} - ${menuCode}`
             : selectedMenuTitle;
 
