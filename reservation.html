@@ -687,25 +687,28 @@
             grid.appendChild(empty);
         }
 
-        // 예약 불가 날짜 — 모든 식당 매년 공통 휴무일 (month는 0부터: 0=1월, 11=12월)
-        // 2027년부터 적용
-        const blockedDates = [
+        // 예약 불가 날짜 — 모든 식당 공통 휴무일
+        // 1) 매년 반복 (2027년부터) — month는 0부터: 0=1월, 11=12월
+        const blockedDatesYearly = [
             { month: 0,  day: 1  },
-            { month: 2,  day: 28 },
-            { month: 2,  day: 29 },
             { month: 11, day: 24 },
             { month: 11, day: 25 },
             { month: 11, day: 31 }
         ];
-        // 2026년까지 적용 (예전 휴무일)
-        const blockedDatesUntil2026 = [
+        // 2) 2026년 휴무일 (예전 설정 그대로)
+        const blockedDates2026 = [
             { month: 11, day: 24 },
             { month: 11, day: 25 },
             { month: 11, day: 26 },
             { month: 11, day: 31 }
         ];
-        const isHardBlocked = (m, d) => (calYear >= 2027 ? blockedDates : blockedDatesUntil2026)
-            .some(b => b.month === m && b.day === d);
+        // 3) 그 해에만 막는 날짜 (부활절처럼 해마다 바뀌는 휴무일) — 'YYYY-MM-DD'
+        const blockedDatesOnce = [
+            '2027-03-28', '2027-03-29'   // 2027 부활절
+        ];
+        const isHardBlocked = (m, d) =>
+            (calYear <= 2026 ? blockedDates2026 : blockedDatesYearly).some(b => b.month === m && b.day === d)
+            || blockedDatesOnce.includes(`${calYear}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
 
         // 서버에서 받은 예약 불가 날짜 (전체 공통 + 해당 식당)
         const serverBlocked = new Set([
