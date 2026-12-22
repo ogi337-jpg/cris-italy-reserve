@@ -83,6 +83,10 @@
         .time-chip.discount30.selected { background: #ff6b00; border-color: #ff6b00; color: #fff; }
         .time-chip.discount50 { background: #ffe8e8; border-color: #cc0000; color: #cc0000; font-weight: bold; }
         .time-chip.discount50.selected { background: #cc0000; border-color: #cc0000; color: #fff; }
+        .time-chip.discount20 { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; font-weight: bold; }
+        .time-chip.discount20.selected { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+        .time-chip.nodiscount { background: #e8f1fd; border-color: #1565c0; color: #1565c0; font-weight: bold; }
+        .time-chip.nodiscount.selected { background: #1565c0; border-color: #1565c0; color: #fff; }
 
         /* 인원 선택 */
         .people-section { padding: 22px 18px; border-bottom: 8px solid #f8f8f8; display: none; }
@@ -474,6 +478,22 @@
             name: '파올리 (두오모.시뇨리아광장)',
             englishName: 'ANTICO RISTORANTE PAOLI 1827',
             img: '파올리.jpg',
+            // 내일부터 2027-12-31까지 예약 가능 (그 이후에는 다른 식당처럼 내일부터 7일)
+            bookingOpenUntil: '2027-12-31',
+            // 기간별 '모든 메뉴 할인' 시간표 (2027-01-09까지는 기존 규칙: 15:30~17:30 30%, 나머지 20%)
+            discountSchedules: [
+                {
+                    from: '2027-01-10', to: '9999-12-31',   // 2027-01-10부터 계속 적용
+                    rates: {
+                        50: [['15:00', '18:00']],
+                        30: [['12:00', '14:30'], ['21:30', '22:00']],
+                        20: [['18:30', '21:00']]
+                    },
+                    saturdayDiscountUntil: '18:30',   // 토요일은 18:30까지 할인, 19:00부터 할인 없이 예약만
+                    noticeText: '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b>주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#2e7d32">초록색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.',
+                    saturdayNoticeText: '<br>※ 토요일은 18:30까지 할인되며, 19:00부터(<b style="color:#1565c0">파란색</b> 시간대)는 할인 없이 예약만 가능합니다.'
+                }
+            ],
             openChat: 'https://open.kakao.com/o/giz5BkMh',
             location: {
                 address: 'Via dei Tavolini, 12/R, 50122 Firenze FI, 이탈리아',
@@ -716,12 +736,18 @@
         };
         const isBlocked = (m, d) => isHardBlocked(m, d) || isServerBlocked(calYear, m, d);
 
-        // 예약 가능 기간: 내일부터 최대 7일
+        // 예약 가능 기간: 내일부터 최대 7일 (식당별 bookingOpenUntil이 있으면 그 날짜까지)
         const bookingDays = serverSettings.booking_days || 7;
         const minDate = new Date(today);
         minDate.setDate(today.getDate() + 1);
-        const maxDate = new Date(minDate);
+        let maxDate = new Date(minDate);
         maxDate.setDate(minDate.getDate() + (bookingDays - 1));
+        // 식당별로 특정 날짜까지 예약을 열어둔 경우 (storeData의 bookingOpenUntil: 'YYYY-MM-DD')
+        if (store.bookingOpenUntil) {
+            const [oy, om, od] = store.bookingOpenUntil.split('-').map(Number);
+            const openUntil = new Date(oy, om - 1, od);
+            if (openUntil > maxDate) maxDate = openUntil;
+        }
 
         // 날짜 채우기
         const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -780,6 +806,32 @@
         document.getElementById('submit-btn').disabled = true;
     }
 
+    // ── '모든 메뉴 할인' 할인율 계산 ──
+    function toMinutes(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+    function isSaturday(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(y, m - 1, d).getDay() === 6;
+    }
+    // 선택 날짜(YYYY-MM-DD)에 해당하는 기간별 할인 시간표 (없으면 null)
+    function getDiscountSchedule(dateStr) {
+        return (store.discountSchedules || []).find(s => dateStr >= s.from && dateStr <= s.to) || null;
+    }
+    // 할인율(50/30/20, 할인 없음은 0)
+    function getDiscountRate(dateStr, time) {
+        const t = toMinutes(time);
+        const schedule = getDiscountSchedule(dateStr);
+        if (schedule) {
+            if (schedule.saturdayDiscountUntil && isSaturday(dateStr) && t > toMinutes(schedule.saturdayDiscountUntil)) return 0;
+            for (const r of [50, 30, 20]) {
+                if ((schedule.rates[r] || []).some(([a, b]) => t >= toMinutes(a) && t <= toMinutes(b))) return r;
+            }
+            return 0;
+        }
+        // 기존 규칙
+        if (store.discount50Times && store.discount50Times.includes(time)) return 50;
+        return (t >= 15 * 60 + 30 && t <= 17 * 60 + 30) ? 30 : 20;
+    }
+
     // 시간 선택 영역 생성 & 표시 (isToday: 오늘 날짜인 경우 현재 시간 이후만 활성화)
     function showTimeSection(isToday = false) {
         const section = document.getElementById('time-section');
@@ -811,8 +863,14 @@
         }
 
         const noticeEl = document.getElementById('discount30-notice');
+        const schedule = getDiscountSchedule(selectedDateStr);
         if (selectedMenuIsOption1) {
-            noticeEl.innerHTML = store.discountNoticeText || '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.';
+            if (schedule) {
+                noticeEl.innerHTML = schedule.noticeText
+                    + (schedule.saturdayDiscountUntil && isSaturday(selectedDateStr) ? (schedule.saturdayNoticeText || '') : '');
+            } else {
+                noticeEl.innerHTML = store.discountNoticeText || '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.';
+            }
             noticeEl.style.display = 'block';
         } else {
             noticeEl.style.display = 'none';
@@ -827,20 +885,21 @@
                 ? (parseInt(selectedMenuTimeEnd) * 60 + parseInt(selectedMenuTimeEnd.split(':')[1]))
                 : defaultEndMinutes;
             const isAfterLimit = slotMinutes > menuEndMinutes || slotMinutes >= cutoffMinutes;
-            const isDiscount50 = selectedMenuIsOption1
-                && store.discount50Times && store.discount50Times.includes(time)
-                && !isPastTime && !isAfterLimit;
-            const isDiscount30 = selectedMenuIsOption1
-                && !isDiscount50
-                && slotMinutes >= 15 * 60 + 30
-                && slotMinutes <= 17 * 60 + 30
-                && !isPastTime && !isAfterLimit;
+            const rate = (selectedMenuIsOption1 && !isPastTime && !isAfterLimit)
+                ? getDiscountRate(selectedDateStr, time)
+                : null;
+            const isDiscount50 = rate === 50;
+            const isDiscount30 = rate === 30;
+            const isDiscount20 = rate === 20 && !!schedule;   // 20% 색 표시는 새 할인 시간표가 적용되는 날만
+            const isNoDiscount = rate === 0;
 
             const chip = document.createElement('button');
             chip.className = 'time-chip'
                 + (isPastTime || isAfterLimit ? ' past' : '')
                 + (isDiscount50 ? ' discount50' : '')
-                + (isDiscount30 ? ' discount30' : '');
+                + (isDiscount30 ? ' discount30' : '')
+                + (isDiscount20 ? ' discount20' : '')
+                + (isNoDiscount ? ' nodiscount' : '');
             chip.innerText = time;
             chip.disabled = isPastTime || isAfterLimit;
 
@@ -922,13 +981,9 @@
         // 관리용 분류 코드 결정
         let menuCode;
         if ((selectedMenuTitle.includes('모든 메뉴 50~20% 할인') || selectedMenuTitle.includes('모든 메뉴 20~30% 할인') || selectedMenuTitle.includes('모든 메뉴 20~50% 할인')) && timeStr && timeStr !== '-') {
-            if (store.discount50Times && store.discount50Times.includes(timeStr)) {
-                menuCode = '50%';
-            } else {
-                const [h, m] = timeStr.split(':').map(Number);
-                const t = h * 60 + m;
-                menuCode = (t >= 15 * 60 + 30 && t <= 17 * 60 + 30) ? '30%' : '20%';
-            }
+            const dateISO = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
+            const rate = getDiscountRate(dateISO, timeStr);
+            menuCode = rate ? rate + '%' : '할인없음';
         } else if (selectedMenuTitle.includes('런치 세트')) {
             menuCode = 'cris lunch';
         } else if (selectedMenuTitle.includes('스페셜 세트')) {
@@ -937,7 +992,7 @@
             menuCode = 'cris menu';
         }
 
-        const menuDetail = ['20%', '30%', '50%'].includes(menuCode)
+        const menuDetail = ['20%', '30%', '50%', '할인없음'].includes(menuCode)
             ? `${selectedMenuTitle} - ${menuCode}`
             : selectedMenuTitle;
 
