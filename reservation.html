@@ -977,9 +977,14 @@
             ? Number(cutoff.split(':')[0]) * 60 + Number(cutoff.split(':')[1])
             : Infinity;
 
+        // 영업 종료가 23:00 이후면 22:30까지 시간을 보여주되, 마지막 예약(bookingEnd, 22:00) 이후는 비활성
+        const closingMatch = ((store.location && store.location.hours) || '').match(/(\d{1,2}):(\d{2})\s*$/);
+        const closingMinutes = closingMatch ? Number(closingMatch[1]) * 60 + Number(closingMatch[2]) : defaultEndMinutes;
+        const displayEndMinutes = closingMinutes >= 23 * 60 ? Math.max(defaultEndMinutes, 22 * 60 + 30) : defaultEndMinutes;
+
         const slots = [];
         let curH = bsH, curM = bsM;
-        while (curH * 60 + curM <= defaultEndMinutes) {
+        while (curH * 60 + curM <= displayEndMinutes) {
             slots.push(`${String(curH).padStart(2,'0')}:${String(curM).padStart(2,'0')}`);
             curM += 30;
             if (curM >= 60) { curM -= 60; curH++; }
