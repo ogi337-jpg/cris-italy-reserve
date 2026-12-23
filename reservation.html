@@ -331,9 +331,38 @@
     }
 
     // 매장별 데이터 정의
+    // 할인 안내 문구 (색 이름만 각자 색, 나머지 검정)
+    const NOTICE_30_20 = '🔥 <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.';
+    const NOTICE_50_30_20 = '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.';
+    const NOTICE_50_30 = '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.';
+    const NOTICE_SATURDAY_1830 = '<br>※ 토요일은 18:30까지 할인되며, 19:00부터(<b style="color:#1565c0">파란색</b> 시간대)는 할인 없이 예약만 가능합니다.';
+
     const storeData = {
         dal_duomo: {
             name: '달오스떼 CHIANINERIA(두오모)',
+            bookingOpenUntil: '2027-12-31',   // 내일부터 2027-12-31까지 예약 가능
+            // 기간별 '모든 메뉴 할인' 시간표
+            discountSchedules: [
+                {
+                    from: '0000-01-01', to: '2027-01-09',   // 2027-01-09까지 (기존 할인 시간)
+                    rates: {
+                        30: [['15:30', '17:30']],
+                        20: [['12:00', '15:00'], ['18:00', '22:00']]
+                    },
+                    noticeText: NOTICE_30_20
+                },
+                {
+                    from: '2027-01-10', to: '9999-12-31',   // 2027-01-10부터 계속 적용
+                    rates: {
+                        50: [['15:00', '18:00']],
+                        30: [['12:00', '14:30'], ['21:30', '22:00']],
+                        20: [['18:30', '21:00']]
+                    },
+                    saturdayDiscountUntil: '18:30',   // 토요일은 18:30까지 할인, 19:00부터 할인 없이 예약만
+                    noticeText: NOTICE_50_30_20,
+                    saturdayNoticeText: NOTICE_SATURDAY_1830
+                }
+            ],
             englishName: 'TRATTORIA DALLOSTE CHIANINERIA',
             img: '달오스떼 CHIANINERIA(두오모).jpg',
             openChat: 'https://open.kakao.com/o/g2wFDD3f',
@@ -362,12 +391,34 @@
         },
         dal_main: {
             name: '달오스떼 SMN (역앞)',
+            bookingOpenUntil: '2027-12-31',   // 내일부터 2027-12-31까지 예약 가능
+            // 기간별 '모든 메뉴 할인' 시간표
+            discountSchedules: [
+                {
+                    from: '0000-01-01', to: '2027-01-09',   // 2027-01-09까지 (기존 할인 시간)
+                    rates: {
+                        50: [['11:00', '11:30'], ['16:30', '16:30']],
+                        30: [['15:30', '16:00'], ['17:00', '17:30']],
+                        20: [['12:00', '15:00'], ['18:00', '22:30']]
+                    },
+                    noticeText: NOTICE_50_30_20
+                },
+                {
+                    from: '2027-01-10', to: '9999-12-31',   // 2027-01-10부터 계속 적용
+                    rates: {
+                        50: [['11:00', '12:00'], ['15:00', '18:00'], ['21:30', '22:00']],
+                        30: [['12:30', '14:30']],
+                        20: [['18:30', '21:00']]
+                    },
+                    noticeText: NOTICE_50_30_20
+                }
+            ],
             storeCode: 'SMN',
             englishName: 'Trattoria Dalloste SMN',
             img: '달오스떼_SMN (역앞).jpg',
             openChat: 'https://open.kakao.com/o/g2wFDD3f',
             bookingStart: '11:00',
-            bookingEnd: '22:30',
+            bookingEnd: '22:00',   // 마지막 예약 22:00 (영업은 23:00까지)
             discount50Times: ['11:00', '11:30', '16:30'],
             discountNoticeText: '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
             location: {
@@ -389,6 +440,27 @@
         },
         dal_station: {
             name: '달오스떼 3호점 (역앞)',
+            bookingOpenUntil: '2027-12-31',   // 내일부터 2027-12-31까지 예약 가능
+            // 기간별 '모든 메뉴 할인' 시간표
+            discountSchedules: [
+                {
+                    from: '0000-01-01', to: '2027-01-09',   // 2027-01-09까지 (기존 할인 시간)
+                    rates: {
+                        30: [['15:30', '17:30']],
+                        20: [['12:00', '15:00'], ['18:00', '22:00']]
+                    },
+                    noticeText: NOTICE_30_20
+                },
+                {
+                    from: '2027-01-10', to: '9999-12-31',   // 2027-01-10부터 계속 적용
+                    rates: {
+                        50: [['12:00', '12:00'], ['15:00', '17:30'], ['22:00', '22:00']],
+                        30: [['12:30', '14:30'], ['21:30', '21:30']],
+                        20: [['18:00', '21:00']]
+                    },
+                    noticeText: NOTICE_50_30_20
+                }
+            ],
             englishName: 'TRATTORIA DALLOSTE',
             img: '달오스떼 3호점 (역앞).jpg',
             // 오픈채팅 링크 (check-reservation.html getStoreOpenChat()에도 동일하게 추가)
@@ -450,11 +522,45 @@
         },
         nuti_petite: {
             name: '달오스떼 San Lorenzo',
+            bookingOpenUntil: '2027-12-31',   // 내일부터 2027-12-31까지 예약 가능
+            // 기간별 '모든 메뉴 할인' 시간표
+            discountSchedules: [
+                {
+                    from: '0000-01-01', to: '2027-01-09',   // 2027-01-09까지 (기존 할인 시간)
+                    rates: {
+                        50: [['11:00', '11:30'], ['16:30', '16:30']],
+                        30: [['15:30', '16:00'], ['17:00', '17:30']],
+                        20: [['12:00', '15:00'], ['18:00', '22:00']]
+                    },
+                    noticeText: NOTICE_50_30_20
+                },
+                {
+                    from: '2027-01-10', to: '2027-04-30',   // 2027-01-10 ~ 04-30 (20% 없음)
+                    rates: {
+                        50: [['11:00', '11:30'], ['15:00', '18:00'], ['22:00', '22:00']],
+                        30: [['12:00', '14:30'], ['18:30', '21:30']]
+                    },
+                    saturdayDiscountUntil: '18:30',   // 토요일은 18:30까지 할인, 19:00부터 할인 없이 예약만
+                    noticeText: NOTICE_50_30,
+                    saturdayNoticeText: NOTICE_SATURDAY_1830
+                },
+                {
+                    from: '2027-05-01', to: '9999-12-31',   // 2027-05-01부터 계속 적용
+                    rates: {
+                        50: [['11:00', '11:30']],
+                        30: [['12:00', '12:00'], ['15:00', '18:00']],
+                        20: [['12:30', '14:30'], ['18:30', '22:00']]
+                    },
+                    saturdayDiscountUntil: '18:30',
+                    noticeText: NOTICE_50_30_20,
+                    saturdayNoticeText: NOTICE_SATURDAY_1830
+                }
+            ],
             englishName: 'Trattoria Dalloste San Lorenzo',
             img: '달오스떼 SAN LORENZO.jpg',
             openChat: 'https://open.kakao.com/o/g2wFDD3f',
             bookingStart: '11:00',
-            bookingEnd: '22:30',
+            bookingEnd: '22:00',   // 마지막 예약 22:00 (영업은 23:00까지)
             discount50Times: ['11:00', '11:30', '16:30'],
             discountNoticeText: '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
             location: {
