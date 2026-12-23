@@ -3,9 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <!-- 휴대폰 다크모드(블랙테마)에서 색이 자동으로 바뀌지 않게 -->
-    <meta name="color-scheme" content="only light">
-    <style>:root { color-scheme: only light; }</style>
     <title>예약 상세</title>
     <style>
         body { margin: 0; background: #f2f2f2; font-family: -apple-system, sans-serif; color: #191919; padding-bottom: 120px; }
@@ -86,8 +83,8 @@
         .time-chip:hover { border-color: #bbb; background: #f9f9f9; }
         .time-chip.selected { background: #fee500; border-color: #fee500; font-weight: bold; color: #191919; }
         .time-chip.past { color: #ccc; border-color: #eee; background: #fafafa; cursor: default; }
-        .time-chip.discount30 { background: #fff3e0; border-color: #ff6b00; color: #ff6b00; font-weight: bold; }
-        .time-chip.discount30.selected { background: #ff6b00; border-color: #ff6b00; color: #fff; }
+        .time-chip.discount30 { background: #f3e8fb; border-color: #7b1fa2; color: #7b1fa2; font-weight: bold; }
+        .time-chip.discount30.selected { background: #7b1fa2; border-color: #7b1fa2; color: #fff; }
         .time-chip.discount50 { background: #ffe8e8; border-color: #cc0000; color: #cc0000; font-weight: bold; }
         .time-chip.discount50.selected { background: #cc0000; border-color: #cc0000; color: #fff; }
         .time-chip.discount20 { background: #f9fbe0; border-color: #c0ca33; color: #7c8a00; font-weight: bold; }
@@ -236,7 +233,7 @@
         <div class="time-section" id="time-section">
             <div class="section-title">🕐 <span id="time-section-label">시간 선택</span></div>
             <div id="discount30-notice" style="display:none; margin-bottom:14px; padding:10px 14px; background:#fff3e0; border-left:3px solid #ff6b00; border-radius:6px; font-size:13px; color:#cc4e00; line-height:1.5;">
-                🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.
+                🔥 <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.
             </div>
             <div class="time-grid" id="time-grid"></div>
         </div>
@@ -339,9 +336,9 @@
 
     // 매장별 데이터 정의
     // 할인 안내 문구 (색 이름만 각자 색, 나머지 검정)
-    const NOTICE_30_20 = '🔥 <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.';
-    const NOTICE_50_30_20 = '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.';
-    const NOTICE_50_30 = '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.';
+    const NOTICE_30_20 = '🔥 <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.';
+    const NOTICE_50_30_20 = '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.';
+    const NOTICE_50_30 = '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.';
     const NOTICE_SATURDAY_1830 = '<br>※ 토요일은 18:30까지 할인되며, 19:00부터(<b style="color:#1565c0">파란색</b> 시간대)는 할인 없이 예약만 가능합니다.';
 
     // 누띠·골든뷰 공통 '모든 메뉴 할인' 시간표
@@ -461,7 +458,7 @@
             bookingStart: '11:00',
             bookingEnd: '22:00',   // 마지막 예약 22:00 (영업은 23:00까지)
             discount50Times: ['11:00', '11:30', '16:30'],
-            discountNoticeText: '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
+            discountNoticeText: '🔥 <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
             location: {
                 address: 'Via Luigi Alamanni, 3/5r, 50100 Firenze FI, 이탈리아',
                 hours: '일~월 11:00 ~ 23:00',
@@ -546,7 +543,7 @@
             openChat: 'https://open.kakao.com/o/gzsCIkMh',
             bookingStart: '11:00',
             discount50Times: ['11:00', '11:30', '16:30'],
-            discountNoticeText: '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
+            discountNoticeText: '🔥 <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
             location: {
                 address: 'Borgo S. Lorenzo, 22/24, 50123 Firenze FI, 이탈리아',
                 hours: '일~월 11:00 ~ 22:30',
@@ -614,7 +611,7 @@
             bookingStart: '11:00',
             bookingEnd: '22:00',   // 마지막 예약 22:00 (영업은 23:00까지)
             discount50Times: ['11:00', '11:30', '16:30'],
-            discountNoticeText: '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
+            discountNoticeText: '🔥 <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
             location: {
                 address: 'Borgo S. Lorenzo, 31, 50121 Firenze FI, 이탈리아',
                 hours: '일~월 11:00 ~ 23:00',
@@ -646,7 +643,7 @@
                         30: [['15:30', '17:30']],
                         20: [['12:00', '15:00'], ['18:00', '22:00']]
                     },
-                    noticeText: '🔥 <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.'
+                    noticeText: '🔥 <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.'
                 },
                 {
                     from: '2027-01-10', to: '9999-12-31',   // 2027-01-10부터 계속 적용
@@ -656,7 +653,7 @@
                         20: [['18:30', '21:00']]
                     },
                     saturdayDiscountUntil: '18:30',   // 토요일은 18:30까지 할인, 19:00부터 할인 없이 예약만
-                    noticeText: '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#ff6b00">주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.',
+                    noticeText: '🔥 <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>, <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>, <b style="color:#7c8a00">연두색</b> 시간대는 <b>20% 할인</b>이 적용됩니다.',
                     saturdayNoticeText: '<br>※ 토요일은 18:30까지 할인되며, 19:00부터(<b style="color:#1565c0">파란색</b> 시간대)는 할인 없이 예약만 가능합니다.'
                 }
             ],
@@ -696,7 +693,7 @@
             // 특정 날짜 예약 마감 시각 (해당 시각부터 예약 불가)
             dateCutoffs: { '2026-11-18': '16:00' },
             discount50Times: ['11:00', '11:30', '16:30'],
-            discountNoticeText: '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
+            discountNoticeText: '🔥 <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>, <b style="color:#cc0000">빨간색</b> 시간대는 <b>50% 할인</b>이 적용됩니다.',
             location: {
                 address: "Via de' Bardi, 58/r, 50125 Firenze FI, 이탈리아",
                 hours: '일~월 11:00 ~ 23:00',
@@ -1060,7 +1057,7 @@
                     + (schedule.saturdayDiscountUntil && isSaturday(selectedDateStr) ? (schedule.saturdayNoticeText || '') : '');
                 noticeEl.style.color = '#191919';   // 색 이름만 각자 색, 나머지는 검은색
             } else {
-                noticeEl.innerHTML = store.discountNoticeText || '🔥 <b>주황색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.';
+                noticeEl.innerHTML = store.discountNoticeText || '🔥 <b style="color:#7b1fa2">보라색</b> 시간대는 <b>30% 할인</b>이 적용됩니다.';
                 noticeEl.style.color = '';
             }
             noticeEl.style.display = 'block';
