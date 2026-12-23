@@ -901,7 +901,14 @@
             const s = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
             return serverBlocked.has(s);
         };
-        const isBlocked = (m, d) => isHardBlocked(m, d) || isServerBlocked(calYear, m, d);
+        // 세트 메뉴만 예약 불가인 날 (모든 식당 공통, '모든 메뉴 할인'은 예약 가능) — 'YYYY-MM-DD'
+        const SET_MENU_BLOCKED_DATES = [
+            '2027-03-28', '2027-03-29',
+            '2027-12-24', '2027-12-25', '2027-12-31'
+        ];
+        const isSetMenuBlocked = (m, d) => !selectedMenuIsOption1
+            && SET_MENU_BLOCKED_DATES.includes(`${calYear}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        const isBlocked = (m, d) => isHardBlocked(m, d) || isServerBlocked(calYear, m, d) || isSetMenuBlocked(m, d);
 
         // 예약 가능 기간: 내일부터 최대 7일 (식당별 bookingOpenUntil이 있으면 그 날짜까지)
         const bookingDays = serverSettings.booking_days || 7;
