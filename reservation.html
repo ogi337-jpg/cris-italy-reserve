@@ -712,11 +712,9 @@
 
         // 예약 불가 날짜 — 모든 식당 공통 휴무일
         // 1) 매년 반복 (2027년부터) — month는 0부터: 0=1월, 11=12월
+        //    (12/24·25·31은 휴무가 아니라 '할인 없는 날' → NO_DISCOUNT_YEARLY)
         const blockedDatesYearly = [
-            { month: 0,  day: 1  },
-            { month: 11, day: 24 },
-            { month: 11, day: 25 },
-            { month: 11, day: 31 }
+            { month: 0,  day: 1  }
         ];
         // 2) 2026년 휴무일 (예전 설정 그대로)
         const blockedDates2026 = [
@@ -725,12 +723,11 @@
             { month: 11, day: 26 },
             { month: 11, day: 31 }
         ];
-        // 3) 그 해에만 막는 날짜 (부활절처럼 해마다 바뀌는 휴무일) — 'YYYY-MM-DD'
-        const blockedDatesOnce = [
-            '2027-03-28', '2027-03-29'   // 2027 부활절
-        ];
+        // 3) 그 해에만 막는 날짜 — 'YYYY-MM-DD'
+        const blockedDatesOnce = [];
         const isHardBlocked = (m, d) =>
-            (calYear <= 2026 ? blockedDates2026 : blockedDatesYearly).some(b => b.month === m && b.day === d)
+            (calYear <= 2026 ? blockedDates2026 : blockedDatesYearly)
+                .some(b => b.month === m && b.day === d)
             || blockedDatesOnce.includes(`${calYear}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
 
         // 서버에서 받은 예약 불가 날짜 (전체 공통 + 해당 식당)
@@ -825,7 +822,19 @@
         return (store.discountSchedules || []).find(s => dateStr >= s.from && dateStr <= s.to) || null;
     }
     // 할인율(50/30/20, 할인 없음은 0)
+    // 모든 식당 공통 '할인 없는 날' (예약은 가능, 모든 시간 0% · 파란색) — 'YYYY-MM-DD'
+    //  - 그 해에만: 부활절처럼 해마다 바뀌는 날
+    const NO_DISCOUNT_DATES = [
+        '2027-03-28', '2027-03-29'                  // 2027 부활절
+    ];
+    //  - 2027년부터 매년: 12/24, 12/25, 12/31 ('MM-DD')
+    const NO_DISCOUNT_YEARLY = ['12-24', '12-25', '12-31'];
+    function isNoDiscountDate(dateStr) {
+        return NO_DISCOUNT_DATES.includes(dateStr)
+            || (dateStr >= '2027' && NO_DISCOUNT_YEARLY.includes(dateStr.slice(5)));
+    }
     function getDiscountRate(dateStr, time) {
+        if (isNoDiscountDate(dateStr)) return 0;
         const t = toMinutes(time);
         const schedule = getDiscountSchedule(dateStr);
         if (schedule) {
@@ -873,7 +882,10 @@
         const noticeEl = document.getElementById('discount30-notice');
         const schedule = getDiscountSchedule(selectedDateStr);
         if (selectedMenuIsOption1) {
-            if (schedule) {
+            if (isNoDiscountDate(selectedDateStr)) {
+                noticeEl.innerHTML = '🔥 이 날은 할인이 적용되지 않으며, 할인 없이 예약만 가능합니다(<b style="color:#1565c0">파란색</b> 시간대).';
+                noticeEl.style.color = '#191919';
+            } else if (schedule) {
                 noticeEl.innerHTML = schedule.noticeText
                     + (schedule.saturdayDiscountUntil && isSaturday(selectedDateStr) ? (schedule.saturdayNoticeText || '') : '');
                 noticeEl.style.color = '#191919';   // 색 이름만 각자 색, 나머지는 검은색
